@@ -7,7 +7,7 @@
 **Constraints (locked for v1):**
 
 - Language: **Rust** (if crate spike fails on MySQL 9.x → **stop and discuss**; no silent Go/Java pivot)
-- MySQL: **9.x only** (local lab / eval instance on port 3306)
+- MySQL: **9.x only** at first (local lab / eval instance on port 3306); **8.4 LTS** too since v0.6.1 ([#22](https://github.com/AxialDB/ce-stream/issues/22))
 - Capture: **ROW binlog** via sidecar client (prefer replica); not in-mysqld plugins for v1
 - Capture concurrency: **single ordered reader** per source (one dump stream / GTID order). Do not parallelize binlog read. Optional sink worker pool + backpressure = Phase 4.
 - Delivery: **library + CLI** (CLI is a thin host; embed in client process is supported). Ops default = sidecar/CLI. One `server_id` per dump client.
@@ -147,6 +147,8 @@ Same `ChangeSource` / CloudEvent envelope:
 
 **Decision (2026-10-30):** Pull PostgreSQL back from Phase 6 and give every source one contract in `ce-stream-core` ([#19](https://github.com/AxialDB/ce-stream/issues/19), [`issues/19.md`](issues/19.md)). Its first consumer, AxialDB, was carrying a per-host module for each difference, and PostgreSQL would have added a third. There is no external consumer yet, so the old shapes go in one step. Nothing is released until AxialDB has built its hosts on it. SQLite and MSSQL stay deferred.
 
+**Decision (2026-12-25):** Support MySQL 8.4 LTS beside 9.x ([#22](https://github.com/AxialDB/ce-stream/issues/22), [`issues/22.md`](issues/22.md)). It is the LTS line before 9.7, and most managed MySQL services offer it for production. The source needed no code change. MySQL 8.0 stays out: it reached its end of life in April 2026.
+
 ---
 
 ## Out of scope (until explicitly pulled in)
@@ -170,6 +172,7 @@ Phase 0 → 1 (spike) → 2 (MVP) → 3 (HTTP E2E) → 4 (harden)
   → Phase 6: MongoDB (#5, v0.4.0)
   → v0.4.2, v0.4.3, v0.5.0 (#16 long transactions in parts)
   → one contract for every source, PostgreSQL (#19, v0.6.0); other DBs only if un-deferred
+  → MySQL 8.4 LTS (#22, v0.6.1)
 ```
 
 **Now:** [#19](https://github.com/AxialDB/ce-stream/issues/19) shipped in v0.6.0, after AxialDB built its MySQL, MongoDB and PostgreSQL hosts on it. SQLite and MSSQL stay deferred.

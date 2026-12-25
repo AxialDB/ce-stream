@@ -2,11 +2,11 @@
 
 CloudEvents change streams from database logs.
 
-**Created and maintained by the [AxialDB](https://axialdb.com/) vendor** ([releases](https://github.com/AxialDB/releases)). Open-source under Apache-2.0 — not an AxialDB-only runtime; anyone can run it against MySQL 9.x, MongoDB 8.0+, or PostgreSQL 17+.
+**Created and maintained by the [AxialDB](https://axialdb.com/) vendor** ([releases](https://github.com/AxialDB/releases)). Open-source under Apache-2.0 — not an AxialDB-only runtime; anyone can run it against MySQL 8.4 LTS or 9.x, MongoDB 8.0+, or PostgreSQL 17+.
 
 [![CI](https://github.com/AxialDB/ce-stream/actions/workflows/ci.yml/badge.svg)](https://github.com/AxialDB/ce-stream/actions/workflows/ci.yml)
 
-**Sources:** MySQL **9.x** ROW binlog, MongoDB **8.0+** change streams, and PostgreSQL **17+** logical replication ([#19](https://github.com/AxialDB/ce-stream/issues/19), v0.6.0) → CloudEvents 1.0 (JSON default; optional Avro). Kafka not required.  
+**Sources:** MySQL **8.4 LTS** and **9.x** ROW binlog ([#22](https://github.com/AxialDB/ce-stream/issues/22), v0.6.1), MongoDB **8.0+** change streams, and PostgreSQL **17+** logical replication ([#19](https://github.com/AxialDB/ce-stream/issues/19), v0.6.0) → CloudEvents 1.0 (JSON default; optional Avro). Kafka not required.  
 **Deferred:** other DB adapters — see [`docs/planning.md`](https://github.com/AxialDB/ce-stream/blob/main/docs/planning.md). MongoDB shipped in [v0.4.0](https://github.com/AxialDB/ce-stream/blob/main/docs/releases/v0.4.0.md) ([#5](https://github.com/AxialDB/ce-stream/issues/5)), PostgreSQL in [v0.6.0](https://github.com/AxialDB/ce-stream/blob/main/docs/releases/v0.6.0.md) ([#19](https://github.com/AxialDB/ce-stream/issues/19)).
 
 ## Quick start
@@ -25,7 +25,13 @@ Install the CLI from crates.io:
 cargo install ce-stream-cli
 ```
 
-Pre-built binaries: [GitHub Releases](https://github.com/AxialDB/ce-stream/releases) (latest: [`v0.6.0`](https://github.com/AxialDB/ce-stream/releases/tag/v0.6.0) - Linux x64 and Windows x64, see `SHA256SUMS`). Built in CI on `ubuntu-latest` and `windows-latest` (no database).
+Pre-built binaries: [GitHub Releases](https://github.com/AxialDB/ce-stream/releases) (latest: [`v0.6.1`](https://github.com/AxialDB/ce-stream/releases/tag/v0.6.1) - Linux x64 and Windows x64, see `SHA256SUMS`). Built in CI on `ubuntu-latest` and `windows-latest` (no database).
+
+### v0.6.1 highlights
+
+- **MySQL 8.4 LTS** is a supported source beside 9.x, with the same settings ([#22](https://github.com/AxialDB/ce-stream/issues/22)). No API change.
+
+See [`docs/releases/v0.6.1.md`](https://github.com/AxialDB/ce-stream/blob/main/docs/releases/v0.6.1.md).
 
 ### v0.6.0 highlights
 

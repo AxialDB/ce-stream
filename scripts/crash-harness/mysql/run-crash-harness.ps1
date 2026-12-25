@@ -1,7 +1,7 @@
 # Gate 0 manual crash harness: kill ce-stream after first post-commit row, restart, assert full txn redelivery.
 # -PartMaxRows N (issue #16): the transaction is delivered in parts of N rows; the kill falls
 # after the whole first part was taken, between two parts of one transaction.
-# Run from ce-stream repo root. Requires MySQL 9.x lab + CE_STREAM_PASSWORD.
+# Run from ce-stream repo root. Requires MySQL 8.4 LTS or 9.x lab + CE_STREAM_PASSWORD.
 # ASCII-only (Windows PowerShell 5.1).
 
 param(
@@ -111,6 +111,8 @@ if ($RestartMysql) {
 }
 
 Assert-CaptureGates -MysqlArgs $mysqlArgs
+$mysqlVersion = Invoke-MysqlScalar -MysqlArgs $mysqlArgs -Sql "SELECT VERSION();"
+Write-Host "MySQL version: $mysqlVersion"
 
 if ($SetupLab) {
     Write-Host "Installing ce_stream_spike lab schema (scripts/spike-setup.sql) ..."
@@ -300,6 +302,7 @@ try {
         target = "windows"
         mysql_host = $MysqlHost
         mysql_port = $MysqlPort
+        mysql_version = $mysqlVersion
         delivery_unit = $DeliveryUnit
         txn_rows = $TxnRows
         part_max_rows = $PartMaxRows

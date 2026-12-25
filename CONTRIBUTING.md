@@ -16,7 +16,7 @@ There is no public Jira. GitHub is the tracker.
 
 ## Development
 
-Requirements: Rust stable (see `rust-version` in workspace `Cargo.toml`), MySQL **9.x** (or a MongoDB **8.0+** replica set, or PostgreSQL **17+**, for those sources) only if you run live capture / E2E.
+Requirements: Rust stable (see `rust-version` in workspace `Cargo.toml`), MySQL **8.4 LTS** or **9.x** (or a MongoDB **8.0+** replica set, or PostgreSQL **17+**, for those sources) only if you run live capture / E2E.
 
 ```powershell
 cargo fmt --all
@@ -26,7 +26,7 @@ cargo test -p ce-stream-core -p ce-stream-mysql -p ce-stream-mongo -p ce-stream-
 
 Copy `ce-stream.toml.example` → `ce-stream.toml` for local runs (gitignored). Do not commit secrets.
 
-Default CI does **not** start MySQL and does **not** run the crash harness. Lab scripts under `scripts/crash-harness/` and `scripts/e2e-http.ps1` need your own MySQL 9.x.
+Default CI does **not** start MySQL and does **not** run the crash harness. Lab scripts under `scripts/crash-harness/` and `scripts/e2e-http.ps1` need your own MySQL 8.4 LTS or 9.x.
 
 Release binaries (Linux + Windows) are built by `.github/workflows/release.yml` with no database.
 
@@ -41,5 +41,5 @@ Maintainers: issue, branch, PR, and release steps are in [`docs/releasing.md`](d
 
 ## Scope reminders
 
-- MySQL **9.x**, MongoDB **8.0+** replica sets, and PostgreSQL **17+** ([#19](https://github.com/AxialDB/ce-stream/issues/19)). Other DB engines are deferred.
+- MySQL **8.4 LTS** and **9.x** ([#22](https://github.com/AxialDB/ce-stream/issues/22)), MongoDB **8.0+** replica sets, and PostgreSQL **17+** ([#19](https://github.com/AxialDB/ce-stream/issues/19)). Other DB engines are deferred.
 - JSON CloudEvents are the default interchange; Avro is optional.

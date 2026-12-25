@@ -7,6 +7,16 @@ and this project aims to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.1] - unreleased
+
+MySQL 8.4 LTS ([issue #22](https://github.com/AxialDB/ce-stream/issues/22)).
+Release notes: [`docs/releases/v0.6.1.md`](docs/releases/v0.6.1.md).
+
+### Added
+
+- MySQL 8.4 LTS is a supported source beside 9.x. The source and its settings are the same; no API change.
+- MySQL crash harness: prints the server's version and keeps it in `summary.json` as `mysql_version`.
+
 ## [0.6.0] - 2026-11-23
 
 One contract for every source, and `ce-stream-postgres` ([issue #19](https://github.com/AxialDB/ce-stream/issues/19)).
@@ -263,7 +273,8 @@ Release notes: [`docs/releases/v0.2.0.md`](docs/releases/v0.2.0.md).
 - Other database engines (Phase 6 parked).
 - Schema Registry / typed per-table Avro.
 
-[Unreleased]: https://github.com/AxialDB/ce-stream/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/AxialDB/ce-stream/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/AxialDB/ce-stream/releases/tag/v0.6.1
 [0.6.0]: https://github.com/AxialDB/ce-stream/releases/tag/v0.6.0
 [0.5.0]: https://github.com/AxialDB/ce-stream/releases/tag/v0.5.0
 [0.4.3]: https://github.com/AxialDB/ce-stream/releases/tag/v0.4.3

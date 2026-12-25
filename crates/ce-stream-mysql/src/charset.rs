@@ -7,7 +7,8 @@
 
 use encoding_rs::Encoding;
 
-/// Collation id to charset, from `information_schema.COLLATIONS` on 9.7.2.
+/// Collation id to charset, from `information_schema.COLLATIONS` on 9.7.2;
+/// 8.4.11 has the same 286 rows.
 const COLLATIONS: &[(&str, &[u32])] = &[
     ("armscii8", &[32, 64]),
     ("ascii", &[11, 65]),

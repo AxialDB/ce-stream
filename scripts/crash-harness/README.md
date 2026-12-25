@@ -4,18 +4,18 @@ Manual integration tests that kill ce-stream mid-delivery and assert full transa
 
 | Adapter | Path | Status |
 |---------|------|--------|
-| MySQL 9.x | [`mysql/`](mysql/) | Active |
+| MySQL 8.4 LTS, 9.x | [`mysql/`](mysql/) | Active |
 | PostgreSQL 17+ | [`postgres/`](postgres/) | Active |
 
 Run artifacts land under `<adapter>/out/<timestamp>/` (gitignored). Never commit passwords.
 
-**Not in CI.** GitHub Actions never starts MySQL and never runs this harness. PR/main CI is `fmt` / `clippy` / unit tests. Release CI compiles Linux and Windows binaries only. Use this harness on a lab MySQL 9.x host before tagging if you want a live Gate 0 regression.
+**Not in CI.** GitHub Actions never starts MySQL and never runs this harness. PR/main CI is `fmt` / `clippy` / unit tests. Release CI compiles Linux and Windows binaries only. Use this harness on a lab MySQL (8.4 LTS or 9.x) host before tagging if you want a live Gate 0 regression.
 
 ## Prerequisites
 
 | Requirement | Notes |
 |-------------|--------|
-| MySQL 9.x | `log_bin=ON`, `binlog_format=ROW`, **`binlog_row_metadata=FULL`** |
+| MySQL 8.4 LTS or 9.x | `log_bin=ON`, `binlog_format=ROW`, **`binlog_row_metadata=FULL`** |
 | Admin client | `MYSQL_DEFAULTS_FILE` or `-MysqlDefaults` (`mysql --defaults-extra-file`) |
 | Capture user password | `CE_STREAM_PASSWORD` env var only |
 | First-time lab | `-SetupLab` applies [`scripts/spike-setup.sql`](../spike-setup.sql) |
