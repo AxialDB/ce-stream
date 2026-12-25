@@ -82,6 +82,8 @@ if [[ "$RESTART_MYSQL" -eq 1 ]]; then
 fi
 
 assert_capture_gates
+MYSQL_VERSION=$(invoke_mysql_scalar "SELECT VERSION();")
+echo "MySQL version: ${MYSQL_VERSION}"
 
 if [[ "$SETUP_LAB" -eq 1 ]]; then
     echo "Installing ce_stream_spike lab schema (scripts/spike-setup.sql) ..."
@@ -257,6 +259,7 @@ cat >"$SUMMARY_PATH" <<EOF
   "target": "linux",
   "mysql_host": "${MYSQL_HOST}",
   "mysql_port": ${MYSQL_PORT},
+  "mysql_version": "${MYSQL_VERSION}",
   "delivery_unit": "${DELIVERY_UNIT}",
   "txn_rows": ${TXN_ROWS},
   "part_max_rows": ${PART_MAX_ROWS},

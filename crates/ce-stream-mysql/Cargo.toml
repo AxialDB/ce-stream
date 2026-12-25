@@ -1,6 +1,6 @@
 [package]
 name = "ce-stream-mysql"
-description = "MySQL 9.x ROW binlog change source for ce-stream"
+description = "MySQL 8.4 LTS and 9.x ROW binlog change source for ce-stream"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

@@ -1,4 +1,4 @@
-//! MySQL 9.x ROW binlog → [`ce_stream_core::CloudEvent`].
+//! MySQL 8.4 LTS and 9.x ROW binlog → [`ce_stream_core::CloudEvent`].
 
 // See the same allow in `ce-stream-core`: async_trait vs clippy 1.99 `double_must_use`.
 #![allow(clippy::double_must_use)]

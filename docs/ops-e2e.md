@@ -2,7 +2,7 @@
 
 **Status:** Phase 3–4 path complete (JSON HTTP E2E + continuous prod). Optional Avro: `sink.format = "avro"` ([`avro.md`](avro.md)). PostgreSQL: [below](#postgresql-prerequisites).
 
-Happy path: MySQL 9.x **replica** -> ce-stream (continuous) -> HTTP CloudEvents (JSON default).
+Happy path: MySQL (8.4 LTS or 9.x) **replica** -> ce-stream (continuous) -> HTTP CloudEvents (JSON default).
 
 Also see [`delivery.md`](delivery.md) (at-least-once), [`library.md`](library.md) (embed), [`planning.md`](planning.md) (status).
 
@@ -135,7 +135,7 @@ Uses `--max-events 1` and a local HttpListener (emitter + catcher in one script)
 
 Validates [#1](https://github.com/AxialDB/ce-stream/issues/1): kill ce-stream after the first row of a 3-row commit is delivered; checkpoint must not advance; restart must redeliver the full transaction.
 
-**AxialDB harness** (MySQL 9.x lab, Windows or WSL):
+**AxialDB harness** (MySQL 8.4 LTS or 9.x lab, Windows or WSL):
 
 - [`scripts/crash-harness/README.md`](../scripts/crash-harness/README.md)
 - Windows: `.\scripts\crash-harness\mysql\run-crash-harness.ps1`

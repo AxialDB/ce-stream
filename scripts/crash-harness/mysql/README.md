@@ -1,6 +1,6 @@
 # MySQL crash harness
 
-MySQL 9.x lab regression for [issue #1](https://github.com/AxialDB/ce-stream/issues/1).
+MySQL (8.4 LTS or 9.x) lab regression for [issue #1](https://github.com/AxialDB/ce-stream/issues/1).
 
 **How to run:** see the parent [`../README.md`](../README.md) for Windows, WSL, and AxialDB wrapper commands.
 
@@ -27,6 +27,8 @@ With `--part-max-rows N` / `-PartMaxRows N` ([issue #16](https://github.com/Axia
 | `run-crash-harness.sh` | Linux / WSL bash |
 | `install-linux.sh` | Build + install to `~/.local/bin` |
 | `_common.ps1` / `_common.sh` | Shared helpers |
+
+The run prints the server's version and keeps it in `summary.json` (`mysql_version`). `--mysql-port` / `-MysqlPort` picks the server, so one lab with both lines runs the harness once on each.
 
 Artifacts: `out/<timestamp>/` (checkpoint, TOML, logs, `summary.json`) - gitignored.
 
