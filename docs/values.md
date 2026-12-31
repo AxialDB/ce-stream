@@ -8,7 +8,7 @@ What a value of each host type looks like in a row image (`data.before`, `data.a
 
 | Kind | JSON | MySQL | PostgreSQL | MongoDB |
 |------|------|-------|------------|---------|
-| Whole number | number | `TINYINT` to `BIGINT`, `YEAR`, `BIT` | `smallint`, `integer`, `bigint` | Int32, Int64 |
+| Whole number | number | `TINYINT` to `BIGINT`, signed and `UNSIGNED`, each as the source holds it (a `BIGINT UNSIGNED` may be above the signed 64-bit range), `YEAR`, `BIT` | `smallint`, `integer`, `bigint` | Int32, Int64 |
 | Floating point | number; text for what JSON has no number for | `FLOAT`, `DOUBLE` | `real`, `double precision`: `NaN`, `Infinity`, `-Infinity` stay strings | Double, likewise |
 | Boolean | `true`, `false` | `TINYINT(1)` is a whole number: MySQL has no boolean in the binlog | `boolean` | Boolean |
 | Decimal | string, exact | `DECIMAL` | `numeric` (`NaN` included), `money` under `lc_monetary=C` | Decimal128 |

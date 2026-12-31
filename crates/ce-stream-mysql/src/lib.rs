@@ -78,18 +78,33 @@ pub struct MysqlSourceOptions {
     pub password: String,
     /// Unique replica server_id for this capture client.
     pub server_id: u64,
-    /// Require TLS (`ssl-mode=required`).
+    /// Encrypt the connection. With no [`Self::tls_ca`] nothing of the
+    /// server is checked (`ssl-mode=required`).
     pub tls: bool,
+    /// A PEM file of roots (issue #24), with the meaning it has for
+    /// PostgreSQL: the server's certificate chain is verified against it,
+    /// and its name against [`Self::host`]. A file that cannot be read or
+    /// holds no certificate, a certificate that does not verify, and a
+    /// file given with `tls = false` each end the connect with an error.
+    pub tls_ca: Option<std::path::PathBuf>,
 }
 
 impl MysqlSourceOptions {
     pub fn connection_url(&self) -> String {
         let user = utf8_percent_encode(&self.user, NON_ALPHANUMERIC);
         let pass = utf8_percent_encode(&self.password, NON_ALPHANUMERIC);
-        let ssl = if self.tls {
-            "ssl-mode=required"
-        } else {
-            "ssl-mode=disabled"
+        let mode = match (self.tls, &self.tls_ca) {
+            (true, Some(_)) => "verify_identity",
+            (true, None) => "required",
+            // With a file the connector refuses this: never ignored.
+            (false, _) => "disabled",
+        };
+        let ssl = match &self.tls_ca {
+            Some(file) => format!(
+                "ssl-mode={mode}&ssl-ca={}",
+                utf8_percent_encode(&file.to_string_lossy(), NON_ALPHANUMERIC)
+            ),
+            None => format!("ssl-mode={mode}"),
         };
         format!("mysql://{user}:{pass}@{}:{}/?{ssl}", self.host, self.port)
     }

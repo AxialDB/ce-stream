@@ -1,6 +1,9 @@
 //! Initial copy of a collection.
 //!
-//! Record cluster time T with one majority `ping`, then scan with a majority read.
+//! Record cluster time T with one majority `find` on the collection that is
+//! copied, then scan with a majority read. The mark is read there and not
+//! from a collection of `admin`: whoever copies a collection can read it,
+//! and a hosted service gives its users nothing on `admin` (issue #25).
 //! The scan is a cursor in batches of [`SEED_BATCH`]. It is not loaded into one `Vec`.
 //! The caller opens the change stream with `startAtOperationTime: T` and applies the
 //! overlap as whole-document replaces.
@@ -22,14 +25,18 @@ pub const SEED_BATCH: u32 = 512;
 
 /// The seed cut on MongoDB, on the consumer's client: a majority read at the
 /// cluster time holds everything before it, so there is nothing to wait for.
+/// `database` and `collection` name the collection that is copied, or one of
+/// them when a mark serves several: the time is the cluster's.
 pub struct MongoSeedCut {
     pub client: Client,
+    pub database: String,
+    pub collection: String,
 }
 
 #[async_trait::async_trait]
 impl ce_stream_core::SeedCut for MongoSeedCut {
     async fn mark(&self) -> Result<ce_stream_core::SourcePosition> {
-        let time = note_cluster_time(&self.client).await?;
+        let time = note_cluster_time(&self.client, &self.database, &self.collection).await?;
         let payload = crate::checkpoint::MongoCheckpoint {
             resume_token: serde_json::Value::Null,
             cluster_time: Some(time),
@@ -49,13 +56,21 @@ impl ce_stream_core::SeedCut for MongoSeedCut {
     }
 }
 
-pub async fn note_cluster_time(client: &Client) -> Result<ClusterTime> {
+/// The mark of a seed: a cluster time such that a majority scan started
+/// after it holds everything written before it, and a change stream opened
+/// at it shows everything written after it. Read from `collection`, which
+/// may be empty or not exist yet.
+pub async fn note_cluster_time(
+    client: &Client,
+    database: &str,
+    collection: &str,
+) -> Result<ClusterTime> {
     let mut session = client.start_session().await.map_err(map_mongo)?;
     // `ping` rejects readConcern. A majority find is the smallest command that returns one.
     client
-        .database("admin")
+        .database(database)
         .run_command(doc! {
-            "find": "system.version",
+            "find": collection,
             "filter": {},
             "limit": 1,
             "batchSize": 1,

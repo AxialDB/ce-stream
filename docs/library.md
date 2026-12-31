@@ -1,6 +1,6 @@
 # Using ce-stream as a library
 
-**Status:** Supported. MySQL 8.4 LTS and 9.x ([#22](https://github.com/AxialDB/ce-stream/issues/22), v0.6.1), MongoDB 8.0+, and PostgreSQL 17+ ([#19](https://github.com/AxialDB/ce-stream/issues/19), v0.6.0). Other adapters are deferred.
+**Status:** Supported. MySQL 8.4 LTS and 9.x ([#22](https://github.com/AxialDB/ce-stream/issues/22), v0.7.0), MongoDB 8.0+, and PostgreSQL 17+ ([#19](https://github.com/AxialDB/ce-stream/issues/19), v0.6.0). Other adapters are deferred.
 
 The CLI is a thin host. Embed capture in your own process with the same single ordered reader. The examples here compile: `cargo test --doc -p ce-stream-cli`.
 
@@ -31,6 +31,7 @@ let mut source = MysqlBinlogSource {
         password: "...".into(),
         server_id: 19001,
         tls: true,
+        tls_ca: Some("ca.pem".into()), // without one, TLS encrypts and checks nothing
     },
     config: SourceConfig {
         source_id: "mysql://127.0.0.1:3306/app".into(),

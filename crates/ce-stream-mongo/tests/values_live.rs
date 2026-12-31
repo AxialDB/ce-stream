@@ -5,6 +5,10 @@
 //! CE_STREAM_MONGO_URI=mongodb://127.0.0.1:27017/?replicaSet=rs0 \
 //!   cargo test -p ce-stream-mongo --test values_live -- --ignored
 //! ```
+//!
+//! The source opens its stream at the current time, and the row is written
+//! `CE_STREAM_MONGO_START_WAIT_SECS` later (3 when not set). A server far away
+//! takes longer to connect to: 15 for a managed service.
 
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -63,10 +67,14 @@ async fn a_row_has_the_contracts_values_and_says_their_types() {
         "ts": Timestamp { time: 10, increment: 2 },
     };
 
+    let start_wait = std::env::var("CE_STREAM_MONGO_START_WAIT_SECS")
+        .ok()
+        .and_then(|secs| secs.parse().ok())
+        .unwrap_or(3);
     let writer_client = client.clone();
     let writer = tokio::spawn(async move {
         // The source opens its stream at the current time: wait for it.
-        tokio::time::sleep(Duration::from_secs(3)).await;
+        tokio::time::sleep(Duration::from_secs(start_wait)).await;
         let collection = writer_client.database(DB).collection::<Document>("t");
         collection.insert_one(document).await.unwrap();
         collection.delete_one(doc! { "_id": id }).await.unwrap();
@@ -102,9 +110,9 @@ async fn a_row_has_the_contracts_values_and_says_their_types() {
         }
         Ok(())
     });
-    let result = tokio::time::timeout(Duration::from_secs(30), run)
+    let result = tokio::time::timeout(Duration::from_secs(30 + start_wait), run)
         .await
-        .expect("both events arrived within 30 seconds");
+        .expect("both events arrived within 30 seconds of the write");
     assert!(result.unwrap_err().to_string().contains("test is done"));
     writer.await.unwrap();
 

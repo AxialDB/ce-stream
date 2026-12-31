@@ -95,7 +95,8 @@ struct SourceSection {
     /// delivery, inside the callback or after it. on_confirm needs transaction delivery.
     #[serde(default = "default_checkpoint_mode")]
     checkpoint: String,
-    /// PostgreSQL: a PEM file of roots. Without one TLS encrypts and checks nothing.
+    /// MySQL and PostgreSQL: a PEM file of roots. With one, the server's
+    /// certificate and name are verified; without one TLS encrypts and checks nothing.
     #[serde(default)]
     tls_ca: Option<PathBuf>,
     /// PostgreSQL: the replication slot.
@@ -387,6 +388,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
             password: cfg.source.password,
             server_id: cfg.source.server_id,
             tls: cfg.source.tls,
+            tls_ca: cfg.source.tls_ca,
         },
         config,
         checkpoint,
@@ -511,8 +513,13 @@ async fn seed_mongo(
             }
         }
     }
+    // One mark for every collection, read from the first of them: the time
+    // is the cluster's. With no collection there is nothing to copy.
+    let Some(first) = tables.first() else {
+        return Ok(existing);
+    };
     let client = mongodb::Client::with_uri_str(&cfg.source.uri).await?;
-    let cluster_time = note_cluster_time(&client).await?;
+    let cluster_time = note_cluster_time(&client, &first.database, &first.table).await?;
     tracing::info!(t = cluster_time.t, i = cluster_time.i, "seed fence");
     let handle = tokio::runtime::Handle::current();
     let payload = MongoCheckpoint {

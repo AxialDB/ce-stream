@@ -14,6 +14,9 @@ user = "ce_stream"
 password = "CHANGE_ME"
 server_id = 19001
 tls = true
+# A PEM file of roots: the server's certificate and name are verified against it.
+# Without it TLS encrypts and checks nothing.
+# tls_ca = "/etc/ce-stream/mysql-ca.pem"
 # full = before/after images; signal = op only
 payload_mode = "full"
 # row = one CloudEvent per message after commit; transaction = one envelope per commit

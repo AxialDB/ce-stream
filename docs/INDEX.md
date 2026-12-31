@@ -6,7 +6,7 @@
 | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) | Contributors | Bugs, PRs, Discussions |
 | [`../SECURITY.md`](../SECURITY.md) | Security reports | Private advisory path |
 | [`../CHANGELOG.md`](../CHANGELOG.md) | Everyone | Release notes |
-| [`releases/v0.6.1.md`](releases/v0.6.1.md) | Everyone | **v0.6.1** release notes (MySQL 8.4 LTS) |
+| [`releases/v0.7.0.md`](releases/v0.7.0.md) | Everyone | **v0.7.0** release notes (MySQL 8.4 LTS, `tls_ca`, the seed mark on Atlas, unsigned numbers) |
 | [`releases/v0.6.0.md`](releases/v0.6.0.md) | Everyone | v0.6.0 release notes (one contract for every source, PostgreSQL) |
 | [`releases/v0.5.0.md`](releases/v0.5.0.md) | Everyone | v0.5.0 release notes (long transactions in parts) |
 | [`releases/v0.4.3.md`](releases/v0.4.3.md) | Everyone | v0.4.3 release notes (MySQL: DDL on its own, transactions without an `Xid`) |
@@ -15,7 +15,10 @@
 | [`releases/v0.3.0.md`](releases/v0.3.0.md) | Everyone | v0.3.0 release notes (live include list) |
 | [`releases/v0.2.0.md`](releases/v0.2.0.md) | Everyone | v0.2.0 release notes (Gate 0) |
 | [`releasing.md`](releasing.md) | Maintainers | Issue → branch → PR → tag workflow; GitHub Release |
-| [`issues/22.md`](issues/22.md) | Maintainers | MySQL 8.4 LTS as a source (#22, v0.6.1) |
+| [`issues/26.md`](issues/26.md) | Maintainers | MySQL: an unsigned whole number as the source holds it (#26, v0.7.0) |
+| [`issues/25.md`](issues/25.md) | Maintainers | MongoDB: the seed mark is read from the copied collection (#25, v0.7.0) |
+| [`issues/24.md`](issues/24.md) | Maintainers | MySQL: verify the server's certificate, `tls_ca` (#24, v0.7.0) |
+| [`issues/22.md`](issues/22.md) | Maintainers | MySQL 8.4 LTS as a source (#22, v0.7.0) |
 | [`issues/19.md`](issues/19.md) | Maintainers | One contract for every source, and `ce-stream-postgres` (#19, v0.6.0) |
 | [`issues/13.md`](issues/13.md) | Maintainers | MySQL: a DDL statement on its own is never delivered (#13, v0.4.3) |
 | [`issues/16.md`](issues/16.md) | Maintainers | Deliver a long transaction in parts instead of holding it whole (#16, v0.5.0) |
@@ -36,4 +39,4 @@
 | [`perf-harness.md`](perf-harness.md) | Maintainers | Lab scenarios + JSON/Avro results |
 | [`spike-mysql-binlog.md`](spike-mysql-binlog.md) | Maintainers | Historical Phase 1 gate notes |
 
-**Sources:** MySQL 8.4 LTS and 9.x ([#22](https://github.com/AxialDB/ce-stream/issues/22), v0.6.1), MongoDB 8.0+ ([#5](https://github.com/AxialDB/ce-stream/issues/5), v0.4.0), and PostgreSQL 17+ ([#19](https://github.com/AxialDB/ce-stream/issues/19), v0.6.0). Other engines are deferred (not scheduled).
+**Sources:** MySQL 8.4 LTS and 9.x ([#22](https://github.com/AxialDB/ce-stream/issues/22), v0.7.0), MongoDB 8.0+ ([#5](https://github.com/AxialDB/ce-stream/issues/5), v0.4.0), and PostgreSQL 17+ ([#19](https://github.com/AxialDB/ce-stream/issues/19), v0.6.0). Other engines are deferred (not scheduled).
