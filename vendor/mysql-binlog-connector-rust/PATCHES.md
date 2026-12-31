@@ -19,3 +19,12 @@
 
 5. `src/column/json/json_binary.rs`, `src/column/json/json_formatter.rs` — a negative `TIME` inside a `JSON` value is the negative of the whole packed value, not of the hour alone.
    New `JsonFormatter::value_negative_time`, whose default calls `value_time` with the hour negated.
+
+## 0.3.0 (with ce-stream v0.7.0)
+
+6. `src/command/authenticator.rs`, `src/network/packet_channel.rs` — `ssl-mode=verify_identity&ssl-ca=<PEM file>` in the URL:
+   the server's certificate chain is verified against the file's roots and its name against the URL's host, with the `rustls` and with the `openssl-tls` feature.
+   A certificate that does not verify, a file that cannot be read or holds no certificate, and `ssl-ca` with any other `ssl-mode` end the connect with an error.
+   `PacketChannel::upgrade_to_tls` takes `roots: Option<&Path>`. **Breaking** for callers of that function.
+
+7. `src/network/packet_channel.rs` — with `rustls`, a process that installed no crypto provider gets an error at a TLS connect; `ClientConfig::builder()` panicked there.

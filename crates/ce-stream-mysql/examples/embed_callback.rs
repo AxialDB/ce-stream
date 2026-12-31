@@ -30,6 +30,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
             password,
             server_id: 19199,
             tls: true,
+            tls_ca: None,
         },
         config: SourceConfig {
             part_max_rows: ce_stream_core::source::DEFAULT_PART_MAX_ROWS,

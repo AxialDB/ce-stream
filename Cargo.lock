@@ -615,7 +615,7 @@ dependencies = [
 
 [[package]]
 name = "ce-stream-cli"
-version = "0.6.1"
+version = "0.7.0"
 dependencies = [
  "base64 0.22.1",
  "ce-stream-core",
@@ -636,7 +636,7 @@ dependencies = [
 
 [[package]]
 name = "ce-stream-core"
-version = "0.6.1"
+version = "0.7.0"
 dependencies = [
  "apache-avro",
  "async-trait",
@@ -653,7 +653,7 @@ dependencies = [
 
 [[package]]
 name = "ce-stream-mongo"
-version = "0.6.1"
+version = "0.7.0"
 dependencies = [
  "async-trait",
  "ce-stream-core",
@@ -667,7 +667,7 @@ dependencies = [
 
 [[package]]
 name = "ce-stream-mysql"
-version = "0.6.1"
+version = "0.7.0"
 dependencies = [
  "async-std",
  "async-trait",
@@ -677,6 +677,7 @@ dependencies = [
  "chrono",
  "encoding_rs",
  "percent-encoding",
+ "rustls",
  "serde",
  "serde_json",
  "thiserror 2.0.19",
@@ -688,7 +689,7 @@ dependencies = [
 
 [[package]]
 name = "ce-stream-mysql-binlog"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "async-recursion",
  "async-std",
@@ -718,7 +719,7 @@ dependencies = [
 
 [[package]]
 name = "ce-stream-perf-sink"
-version = "0.6.1"
+version = "0.7.0"
 dependencies = [
  "axum",
  "clap",
@@ -731,7 +732,7 @@ dependencies = [
 
 [[package]]
 name = "ce-stream-postgres"
-version = "0.6.1"
+version = "0.7.0"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -752,7 +753,7 @@ dependencies = [
 
 [[package]]
 name = "ce-stream-spike"
-version = "0.6.1"
+version = "0.7.0"
 dependencies = [
  "async-std",
  "ce-stream-mysql-binlog",

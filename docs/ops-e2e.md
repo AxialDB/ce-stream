@@ -95,6 +95,7 @@ adapter = "mysql"
 host = "replica.example"   # prefer replica, not primary
 port = 3306
 tls = true
+# tls_ca = "ca.pem"       # verifies the certificate and name; without it, TLS only encrypts
 server_id = 19001          # unique per ce-stream instance
 payload_mode = "full"      # or "signal"
 # row = one CloudEvent per message after commit; transaction = one envelope per commit

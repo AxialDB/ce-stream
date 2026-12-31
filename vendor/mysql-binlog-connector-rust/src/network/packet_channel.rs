@@ -10,6 +10,7 @@ compile_error!("features 'rustls' and 'openssl-tls' are mutually exclusive");
 use std::net::IpAddr;
 use std::{
     io::{Cursor, Write},
+    path::Path,
     time::Duration,
 };
 
@@ -210,8 +211,38 @@ impl PacketChannel {
         }
     }
 
+    /// The roots of a PEM file, for `ssl-mode=verify_identity`. A file that
+    /// cannot be read, or holds no certificate, is an error.
     #[cfg(feature = "rustls")]
-    pub async fn upgrade_to_tls(&mut self, host: &str) -> Result<(), BinlogError> {
+    fn roots_of(file: &Path) -> Result<rustls::RootCertStore, BinlogError> {
+        use rustls::pki_types::pem::PemObject;
+        let refused = |why: String| {
+            BinlogError::ConnectError(format!("the file of roots {}: {why}", file.display()))
+        };
+        let mut roots = rustls::RootCertStore::empty();
+        for certificate in
+            CertificateDer::pem_file_iter(file).map_err(|err| refused(err.to_string()))?
+        {
+            let certificate = certificate.map_err(|err| refused(err.to_string()))?;
+            roots
+                .add(certificate)
+                .map_err(|err| refused(err.to_string()))?;
+        }
+        if roots.is_empty() {
+            return Err(refused("it holds no certificate".into()));
+        }
+        Ok(roots)
+    }
+
+    /// With `roots`, a PEM file, the server's certificate chain is verified
+    /// against it and its name against `host`; without, the connection is
+    /// encrypted and nothing is checked.
+    #[cfg(feature = "rustls")]
+    pub async fn upgrade_to_tls(
+        &mut self,
+        host: &str,
+        roots: Option<&Path>,
+    ) -> Result<(), BinlogError> {
         let plain_stream = match self.stream.take() {
             Some(ChannelStream::Plain(stream)) => stream,
             Some(ChannelStream::TlsRustls(stream)) => {
@@ -231,15 +262,33 @@ impl PacketChannel {
         };
 
         let server_name = Self::build_server_name(host)?;
-        let config = ClientConfig::builder()
-            .dangerous()
-            .with_custom_certificate_verifier(Arc::new(NoCertificateVerification))
-            .with_no_client_auth();
+        // The embedding program chooses the provider; without one this is
+        // an error, not the panic `ClientConfig::builder()` ends with.
+        let provider = rustls::crypto::CryptoProvider::get_default()
+            .cloned()
+            .ok_or_else(|| {
+                BinlogError::ConnectError(
+                    "no TLS crypto provider is installed (rustls::crypto::CryptoProvider::install_default)"
+                        .into(),
+                )
+            })?;
+        let builder = ClientConfig::builder_with_provider(provider)
+            .with_safe_default_protocol_versions()
+            .map_err(|e| BinlogError::ConnectError(format!("tls setup failed: {e}")))?;
+        let config = match roots {
+            Some(file) => builder
+                .with_root_certificates(Self::roots_of(file)?)
+                .with_no_client_auth(),
+            None => builder
+                .dangerous()
+                .with_custom_certificate_verifier(Arc::new(NoCertificateVerification))
+                .with_no_client_auth(),
+        };
         let connector = TlsConnector::from(Arc::new(config));
         let tls_stream = connector
             .connect(server_name, plain_stream)
             .await
-            .map_err(|e| BinlogError::ConnectError(format!("tls handshake failed: {}", e)))?;
+            .map_err(|e| Self::handshake_error(host, roots, &e.to_string()))?;
 
         self.stream = Some(ChannelStream::TlsRustls(Box::new(tls_stream)));
         Ok(())
@@ -255,9 +304,26 @@ impl PacketChannel {
             .map_err(|_| BinlogError::ConnectError(format!("invalid tls server name: {}", host)))
     }
 
+    /// The error of a handshake that failed. With a file of roots it says
+    /// that the server's certificate did not verify, and names the host.
+    #[cfg(any(feature = "rustls", feature = "openssl-tls"))]
+    fn handshake_error(host: &str, roots: Option<&Path>, why: &str) -> BinlogError {
+        match roots {
+            Some(file) => BinlogError::ConnectError(format!(
+                "the certificate of the server {host} does not verify against the roots of {}: {why}",
+                file.display()
+            )),
+            None => BinlogError::ConnectError(format!("tls handshake failed: {why}")),
+        }
+    }
+
     #[cfg(not(feature = "rustls"))]
     #[cfg(feature = "openssl-tls")]
-    pub async fn upgrade_to_tls(&mut self, host: &str) -> Result<(), BinlogError> {
+    pub async fn upgrade_to_tls(
+        &mut self,
+        host: &str,
+        roots: Option<&Path>,
+    ) -> Result<(), BinlogError> {
         let plain_stream = match self.stream.take() {
             Some(ChannelStream::Plain(stream)) => stream,
             #[cfg(feature = "rustls")]
@@ -279,7 +345,17 @@ impl PacketChannel {
         let mut builder = SslConnector::builder(SslMethod::tls_client()).map_err(|e| {
             BinlogError::ConnectError(format!("failed to build openssl connector: {}", e))
         })?;
-        builder.set_verify(SslVerifyMode::NONE);
+        match roots {
+            // The chain against the file's roots; the name against `host`
+            // (`into_ssl` below sets it, a name or an address).
+            Some(file) => {
+                builder.set_ca_file(file).map_err(|e| {
+                    BinlogError::ConnectError(format!("the file of roots {}: {e}", file.display()))
+                })?;
+                builder.set_verify(SslVerifyMode::PEER);
+            }
+            None => builder.set_verify(SslVerifyMode::NONE),
+        }
 
         let ssl = builder
             .build()
@@ -299,14 +375,18 @@ impl PacketChannel {
         std::pin::Pin::new(&mut tls_stream)
             .connect()
             .await
-            .map_err(|e| BinlogError::ConnectError(format!("tls handshake failed: {}", e)))?;
+            .map_err(|e| Self::handshake_error(host, roots, &e.to_string()))?;
 
         self.stream = Some(ChannelStream::TlsOpenSsl(Box::new(tls_stream)));
         Ok(())
     }
 
     #[cfg(not(any(feature = "rustls", feature = "openssl-tls")))]
-    pub async fn upgrade_to_tls(&mut self, _host: &str) -> Result<(), BinlogError> {
+    pub async fn upgrade_to_tls(
+        &mut self,
+        _host: &str,
+        _roots: Option<&Path>,
+    ) -> Result<(), BinlogError> {
         Err(BinlogError::ConnectError(
             "TLS support is unavailable because no TLS feature is enabled".into(),
         ))

@@ -7,14 +7,29 @@ and this project aims to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [0.6.1] - unreleased
+## [0.7.0] - unreleased
 
-MySQL 8.4 LTS ([issue #22](https://github.com/AxialDB/ce-stream/issues/22)).
-Release notes: [`docs/releases/v0.6.1.md`](docs/releases/v0.6.1.md).
+MySQL 8.4 LTS ([issue #22](https://github.com/AxialDB/ce-stream/issues/22)), a verified certificate for MySQL ([issue #24](https://github.com/AxialDB/ce-stream/issues/24)), the seed mark on MongoDB Atlas ([issue #25](https://github.com/AxialDB/ce-stream/issues/25)), and unsigned numbers as MySQL holds them ([issue #26](https://github.com/AxialDB/ce-stream/issues/26)).
+Release notes: [`docs/releases/v0.7.0.md`](docs/releases/v0.7.0.md). v0.6.1 was prepared for MySQL 8.4 alone and was never released.
+
+### Fixed
+
+- MySQL: the value of an `UNSIGNED` whole-number column in the upper half of its range was delivered as a negative number, the signed number of its bytes: 200 in a `TINYINT UNSIGNED` column as -56. `TINYINT`, `SMALLINT`, `MEDIUMINT`, `INT` and `BIGINT`, each `UNSIGNED`, are delivered as the source holds them; a `BIGINT UNSIGNED` may be above the signed 64-bit range. **A consumer that corrected the values itself must stop.**
+- MongoDB: the seed's mark was read from `admin.system.version`, which a user of MongoDB Atlas may not read, so no collection could be seeded there. It is read from the collection that is copied.
+- `ce-stream-mysql-binlog`: with `rustls`, a process that installed no crypto provider gets an error at a TLS connect. It used to panic.
+
+### Changed
+
+- **Breaking:** `MysqlSourceOptions` has `tls_ca: Option<PathBuf>`. An embedder that builds the struct adds `tls_ca: None` to keep what it had.
+- **Breaking:** `ce_stream_mongo::note_cluster_time(client, database, collection)` and `MongoSeedCut { client, database, collection }` take the collection that is copied. One mark still serves several collections: the time is the cluster's.
+- **Breaking:** `ce-stream-mysql-binlog` 0.3.0: `PacketChannel::upgrade_to_tls` takes `roots: Option<&Path>`.
+- CLI: a MongoDB seed with an empty `include_tables` copies nothing and takes no mark.
 
 ### Added
 
-- MySQL 8.4 LTS is a supported source beside 9.x. The source and its settings are the same; no API change.
+- MySQL: `tls_ca`, a PEM file of roots, with the meaning it has for PostgreSQL. With it the server's certificate chain is verified against the file and its name against the host, on every connection of the source; without it TLS encrypts and checks nothing, as before. A certificate that does not verify, a file that cannot be read or holds no certificate, and a file given with `tls = false` end the connect with an error. CLI: `tls_ca` under `[source]`.
+- `ce-stream-mysql-binlog`: `ssl-mode=verify_identity&ssl-ca=<file>` in the URL, for the `rustls` and the `openssl-tls` feature.
+- MySQL 8.4 LTS is a supported source beside 9.x. The source and its settings are the same.
 - MySQL crash harness: prints the server's version and keeps it in `summary.json` as `mysql_version`.
 
 ## [0.6.0] - 2026-11-23
@@ -273,8 +288,8 @@ Release notes: [`docs/releases/v0.2.0.md`](docs/releases/v0.2.0.md).
 - Other database engines (Phase 6 parked).
 - Schema Registry / typed per-table Avro.
 
-[Unreleased]: https://github.com/AxialDB/ce-stream/compare/v0.6.1...HEAD
-[0.6.1]: https://github.com/AxialDB/ce-stream/releases/tag/v0.6.1
+[Unreleased]: https://github.com/AxialDB/ce-stream/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/AxialDB/ce-stream/releases/tag/v0.7.0
 [0.6.0]: https://github.com/AxialDB/ce-stream/releases/tag/v0.6.0
 [0.5.0]: https://github.com/AxialDB/ce-stream/releases/tag/v0.5.0
 [0.4.3]: https://github.com/AxialDB/ce-stream/releases/tag/v0.4.3

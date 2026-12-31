@@ -7,7 +7,7 @@
 **Constraints (locked for v1):**
 
 - Language: **Rust** (if crate spike fails on MySQL 9.x → **stop and discuss**; no silent Go/Java pivot)
-- MySQL: **9.x only** at first (local lab / eval instance on port 3306); **8.4 LTS** too since v0.6.1 ([#22](https://github.com/AxialDB/ce-stream/issues/22))
+- MySQL: **9.x only** at first (local lab / eval instance on port 3306); **8.4 LTS** too since v0.7.0 ([#22](https://github.com/AxialDB/ce-stream/issues/22))
 - Capture: **ROW binlog** via sidecar client (prefer replica); not in-mysqld plugins for v1
 - Capture concurrency: **single ordered reader** per source (one dump stream / GTID order). Do not parallelize binlog read. Optional sink worker pool + backpressure = Phase 4.
 - Delivery: **library + CLI** (CLI is a thin host; embed in client process is supported). Ops default = sidecar/CLI. One `server_id` per dump client.
@@ -172,7 +172,7 @@ Phase 0 → 1 (spike) → 2 (MVP) → 3 (HTTP E2E) → 4 (harden)
   → Phase 6: MongoDB (#5, v0.4.0)
   → v0.4.2, v0.4.3, v0.5.0 (#16 long transactions in parts)
   → one contract for every source, PostgreSQL (#19, v0.6.0); other DBs only if un-deferred
-  → MySQL 8.4 LTS (#22, v0.6.1)
+  → MySQL 8.4 LTS (#22), `tls_ca` (#24), the seed mark on Atlas (#25), unsigned numbers (#26): v0.7.0
 ```
 
 **Now:** [#19](https://github.com/AxialDB/ce-stream/issues/19) shipped in v0.6.0, after AxialDB built its MySQL, MongoDB and PostgreSQL hosts on it. SQLite and MSSQL stay deferred.

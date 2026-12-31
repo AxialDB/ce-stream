@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 use async_recursion::async_recursion;
 use percent_encoding::percent_decode_str;
 use url::Url;
@@ -19,23 +21,40 @@ use super::{
     ssl_request_command::SSLRequestCommand,
 };
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 enum TlsMode {
     Disabled,
+    /// Encrypted, and nothing of the server is checked.
     Required,
+    /// Encrypted; the server's certificate chain is verified against the
+    /// roots of this PEM file, and its name against the host of the URL
+    /// (`ssl-mode=verify_identity&ssl-ca=<file>`; ce-stream issue #24).
+    VerifyIdentity(PathBuf),
 }
 
 impl TlsMode {
     fn from_url(url: &Url) -> Result<Self, BinlogError> {
-        let ssl_mode = url
-            .query_pairs()
-            .find_map(|(key, value)| (key == "ssl-mode").then_some(value.into_owned()))
-            .unwrap_or_else(|| "disabled".into());
+        let pair = |name: &str| {
+            url.query_pairs()
+                .find_map(|(key, value)| (key == name).then_some(value.into_owned()))
+        };
+        let ssl_mode = pair("ssl-mode").unwrap_or_else(|| "disabled".into());
+        let ssl_ca = pair("ssl-ca").filter(|file| !file.is_empty());
 
-        match ssl_mode.to_ascii_lowercase().as_str() {
-            "disabled" => Ok(Self::Disabled),
-            "required" => Ok(Self::Required),
-            other => Err(BinlogError::ConnectError(format!(
+        match (ssl_mode.to_ascii_lowercase().as_str(), ssl_ca) {
+            ("verify_identity", Some(file)) => Ok(Self::VerifyIdentity(PathBuf::from(file))),
+            ("verify_identity", None) => Err(BinlogError::ConnectError(
+                "ssl-mode=verify_identity needs ssl-ca, a PEM file of the roots to verify against"
+                    .into(),
+            )),
+            // Never ignored: whoever gave a file of roots expects a check.
+            (mode, Some(_)) => Err(BinlogError::ConnectError(format!(
+                "a file of roots is given (ssl-ca) and ssl-mode is {mode}, not verify_identity: \
+                 the server's certificate would not be verified"
+            ))),
+            ("disabled", None) => Ok(Self::Disabled),
+            ("required", None) => Ok(Self::Required),
+            (other, None) => Err(BinlogError::ConnectError(format!(
                 "unsupported ssl-mode: {}",
                 other
             ))),
@@ -77,11 +96,10 @@ impl Authenticator {
         }
 
         let tls_mode = TlsMode::from_url(&url_info)?;
-        if tls_mode == TlsMode::Required && !cfg!(any(feature = "rustls", feature = "openssl-tls"))
+        if tls_mode != TlsMode::Disabled && !cfg!(any(feature = "rustls", feature = "openssl-tls"))
         {
             return Err(BinlogError::ConnectError(
-                "TLS requested via ssl-mode=required, but crate was built without a TLS feature"
-                    .into(),
+                "TLS requested via ssl-mode, but crate was built without a TLS feature".into(),
             ));
         }
 
@@ -115,7 +133,7 @@ impl Authenticator {
         self.scramble = greeting_packet.scramble;
 
         let mut next_sequence = greeting_sequence + 1;
-        if self.tls_mode == TlsMode::Required {
+        if self.tls_mode != TlsMode::Disabled {
             if greeting_packet.server_capabilities & ClientCapabilities::SSL as u16 == 0 {
                 return Err(BinlogError::ConnectError(
                     "mysql server does not support tls".into(),
@@ -130,7 +148,11 @@ impl Authenticator {
             channel
                 .write(&ssl_request.to_bytes()?, next_sequence)
                 .await?;
-            channel.upgrade_to_tls(&self.host).await?;
+            let roots = match &self.tls_mode {
+                TlsMode::VerifyIdentity(file) => Some(file.as_path()),
+                _ => None,
+            };
+            channel.upgrade_to_tls(&self.host, roots).await?;
             next_sequence += 1;
         }
 
@@ -390,6 +412,40 @@ mod tests {
         .unwrap();
 
         assert!(err.to_string().contains("built without a TLS feature"));
+    }
+
+    #[cfg(any(feature = "rustls", feature = "openssl-tls"))]
+    #[test]
+    fn verify_identity_takes_its_file_of_roots() {
+        let auth = Authenticator::new(
+            "mysql://root:pwd@db.example:3306/?ssl-mode=verify_identity&ssl-ca=C%3A%5Ccerts%5Cmy%20ca%2B1.pem",
+            3,
+            None,
+        )
+        .unwrap();
+        assert_eq!(
+            auth.tls_mode,
+            TlsMode::VerifyIdentity(std::path::PathBuf::from(r"C:\certs\my ca+1.pem"))
+        );
+    }
+
+    #[test]
+    fn a_file_of_roots_is_never_ignored() {
+        let refused = |query: &str| {
+            Authenticator::new(
+                &format!("mysql://root:pwd@127.0.0.1:3306/?{query}"),
+                3,
+                None,
+            )
+            .err()
+            .map(|err| err.to_string())
+            .unwrap_or_default()
+        };
+        assert!(refused("ssl-mode=verify_identity").contains("needs ssl-ca"));
+        assert!(refused("ssl-mode=verify_identity&ssl-ca=").contains("needs ssl-ca"));
+        assert!(refused("ssl-mode=disabled&ssl-ca=ca.pem").contains("would not be verified"));
+        assert!(refused("ssl-mode=required&ssl-ca=ca.pem").contains("would not be verified"));
+        assert!(refused("ssl-ca=ca.pem").contains("would not be verified"));
     }
 
     #[cfg(any(feature = "rustls", feature = "openssl-tls"))]

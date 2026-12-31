@@ -34,6 +34,27 @@ pub enum ColumnKind {
 pub struct Column {
     pub name: String,
     pub kind: ColumnKind,
+    /// The width in bits of an `UNSIGNED` whole-number column, whose
+    /// values the parser reads as signed (issue #26); 0 for every other
+    /// column, and where the table map does not say.
+    pub unsigned_bits: u8,
+}
+
+/// The bits of an unsigned whole-number column: `TINYINT` 8, `SMALLINT` 16,
+/// `MEDIUMINT` 24, `INT` 32, `BIGINT` 64. The parser's `is_signed` holds
+/// the metadata's bit, which is set for an unsigned column.
+fn unsigned_bits(column_type: u8, meta: u16, signed: Option<bool>) -> u8 {
+    if signed != Some(true) {
+        return 0;
+    }
+    match real_type(column_type, meta) {
+        1 => 8,
+        2 => 16,
+        9 => 24,
+        3 => 32,
+        8 => 64,
+        _ => 0,
+    }
 }
 
 /// The type an ENUM or SET really is: the table map writes both as `String`,
@@ -106,7 +127,16 @@ pub fn columns_of(tm: &TableMapEvent) -> Vec<Column> {
                     },
                 },
             };
-            Column { name, kind }
+            let unsigned_bits = unsigned_bits(
+                tm.column_types[i],
+                tm.column_metas[i],
+                meta.and_then(|c| c.is_signed),
+            );
+            Column {
+                name,
+                kind,
+                unsigned_bits,
+            }
         })
         .collect()
 }
@@ -291,6 +321,36 @@ mod tests {
             Some(DefaultCharset::new(13, vec![])),
         );
         assert_eq!(columns_of(&tm)[0].kind, ColumnKind::NoDecoder);
+    }
+
+    #[test]
+    fn an_unsigned_whole_number_column_has_its_width() {
+        // TINYINT, SMALLINT, MEDIUMINT, INT, BIGINT, all unsigned; then a
+        // signed INT, an unsigned DOUBLE and a VARCHAR.
+        let unsigned = |name: &str| {
+            let mut column = named(name);
+            column.is_signed = Some(true);
+            column
+        };
+        let mut signed = named("s");
+        signed.is_signed = Some(false);
+        let tm = table(
+            vec![1, 2, 9, 3, 8, 3, 5, 15],
+            vec![0, 0, 0, 0, 0, 0, 8, 200],
+            vec![
+                unsigned("a"),
+                unsigned("b"),
+                unsigned("c"),
+                unsigned("d"),
+                unsigned("e"),
+                signed,
+                unsigned("f"),
+                named("t"),
+            ],
+            Some(DefaultCharset::new(255, vec![])),
+        );
+        let bits: Vec<u8> = columns_of(&tm).iter().map(|c| c.unsigned_bits).collect();
+        assert_eq!(bits, [8, 16, 24, 32, 64, 0, 0, 0]);
     }
 
     #[test]
