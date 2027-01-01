@@ -7,7 +7,7 @@ and this project aims to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [0.7.0] - unreleased
+## [0.7.0] - 2026-12-31
 
 MySQL 8.4 LTS ([issue #22](https://github.com/AxialDB/ce-stream/issues/22)), a verified certificate for MySQL ([issue #24](https://github.com/AxialDB/ce-stream/issues/24)), the seed mark on MongoDB Atlas ([issue #25](https://github.com/AxialDB/ce-stream/issues/25)), and unsigned numbers as MySQL holds them ([issue #26](https://github.com/AxialDB/ce-stream/issues/26)).
 Release notes: [`docs/releases/v0.7.0.md`](docs/releases/v0.7.0.md). v0.6.1 was prepared for MySQL 8.4 alone and was never released.

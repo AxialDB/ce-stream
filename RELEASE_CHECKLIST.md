@@ -4,7 +4,7 @@ Use this before merge and tagging. Canonical binaries come from GitHub Actions, 
 
 ## Branch
 
-#22 is merged (`issue-22/mysql-8-4-lts`, PR 23). One branch + PR for #24, #25 and #26 with **`Fixes #24`, `Fixes #25`, `Fixes #26`** in the PR body. Do not commit directly to `main`.
+#22 is merged (`issue-22/mysql-8-4-lts`, PR 23), and #24, #25 and #26 (`issue-24-25-26/tls-ca-seed-mark-unsigned`, PR 27). The date and the released status come in a small pull request of their own before the tag. Do not commit directly to `main`.
 
 ## Pre-merge
 
