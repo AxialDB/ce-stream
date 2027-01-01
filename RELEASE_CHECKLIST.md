@@ -8,6 +8,7 @@ Use this before merge and tagging. Canonical binaries come from GitHub Actions, 
 
 ## Pre-merge
 
+- [ ] `docs/releases/vX.Y.Z.md` holds no relative link: the Release workflow makes it the GitHub Release's text, where a relative link leads nowhere. Links into the repository are written in full (`https://github.com/AxialDB/ce-stream/blob/main/...`).
 - [ ] Workspace version `0.7.0` in `Cargo.toml` (and the four internal crates in `[workspace.dependencies]`); `ce-stream-mysql-binlog` `0.3.0` there and in its own `Cargo.toml`; `Cargo.lock` committed and `--locked` clean.
 - [ ] `CHANGELOG.md` - `[0.7.0]` has its date, link references up to date.
 - [ ] `docs/releases/v0.7.0.md` exists (filename matches git tag `v0.7.0`) and has its date.

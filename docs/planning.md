@@ -175,4 +175,4 @@ Phase 0 → 1 (spike) → 2 (MVP) → 3 (HTTP E2E) → 4 (harden)
   → MySQL 8.4 LTS (#22), `tls_ca` (#24), the seed mark on Atlas (#25), unsigned numbers (#26): v0.7.0
 ```
 
-**Now:** [#19](https://github.com/AxialDB/ce-stream/issues/19) shipped in v0.6.0, after AxialDB built its MySQL, MongoDB and PostgreSQL hosts on it. SQLite and MSSQL stay deferred.
+**Now:** v0.7.0 is released (MySQL 8.4 LTS [#22](https://github.com/AxialDB/ce-stream/issues/22), `tls_ca` [#24](https://github.com/AxialDB/ce-stream/issues/24), the seed mark on Atlas [#25](https://github.com/AxialDB/ce-stream/issues/25), unsigned numbers [#26](https://github.com/AxialDB/ce-stream/issues/26)), after AxialDB ran its release tests on it. [#19](https://github.com/AxialDB/ce-stream/issues/19) shipped in v0.6.0. SQLite and MSSQL stay deferred.

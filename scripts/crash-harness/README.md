@@ -97,7 +97,7 @@ bash scripts/crash-harness/mysql/install-linux.sh
 
 ## Related docs (AxialDB)
 
-When ce-stream is cloned as a sibling of axialdb, point `MYSQL_DEFAULTS_FILE` at this repo's root `my.cnf` for the harness admin client. See AxialDB [`shared/docs/architecture/mini-cdc.md`](https://github.com/AxialDB/axialdb/blob/main/shared/docs/architecture/mini-cdc.md) for Gate 0 context.
+When ce-stream is cloned as a sibling of axialdb, point `MYSQL_DEFAULTS_FILE` at this repo's root `my.cnf` for the harness admin client. Gate 0 itself is described in [`docs/issues/1.md`](../../docs/issues/1.md).
 
 
 ```text
