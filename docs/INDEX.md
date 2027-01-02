@@ -21,6 +21,10 @@
 | [`issues/24.md`](issues/24.md) | Maintainers | MySQL: verify the server's certificate, `tls_ca` (#24, v0.7.0) |
 | [`issues/22.md`](issues/22.md) | Maintainers | MySQL 8.4 LTS as a source (#22, v0.7.0) |
 | [`issues/19.md`](issues/19.md) | Maintainers | One contract for every source, and `ce-stream-postgres` (#19, v0.6.0) |
+| [`mssql-design.md`](mssql-design.md) | Maintainers | SQL Server source design, on the contract of v0.6.0, unchanged in v0.7.0; no crate yet |
+| [`spike-mssql-log.md`](spike-mssql-log.md) | Maintainers | SQL Server log spike notes (2026-10-07/08, Windows 2022/2025 RTM and CU on 2026-12-25) |
+| [`sqlite-design.md`](sqlite-design.md) | Maintainers | SQLite source, first design (2026-10-07, against v0.4.1); deferred, no crate |
+| [`postgres-design.md`](postgres-design.md) | Maintainers | Historical: the first PostgreSQL design, before v0.6.0 shipped it |
 | [`issues/13.md`](issues/13.md) | Maintainers | MySQL: a DDL statement on its own is never delivered (#13, v0.4.3) |
 | [`issues/16.md`](issues/16.md) | Maintainers | Deliver a long transaction in parts instead of holding it whole (#16, v0.5.0) |
 | [`issues/11.md`](issues/11.md) | Maintainers | Mongo resume after an event the filter leaves out (#11, with #9 in v0.4.2) |
@@ -40,4 +44,4 @@
 | [`perf-harness.md`](perf-harness.md) | Maintainers | Lab scenarios + JSON/Avro results |
 | [`spike-mysql-binlog.md`](spike-mysql-binlog.md) | Maintainers | Historical Phase 1 gate notes |
 
-**Sources:** MySQL 8.4 LTS and 9.x ([#22](https://github.com/AxialDB/ce-stream/issues/22), v0.7.0), MongoDB 8.0+ ([#5](https://github.com/AxialDB/ce-stream/issues/5), v0.4.0), and PostgreSQL 17+ ([#19](https://github.com/AxialDB/ce-stream/issues/19), v0.6.0). Other engines are deferred (not scheduled).
+**Sources:** MySQL 8.4 LTS and 9.x ([#22](https://github.com/AxialDB/ce-stream/issues/22), v0.7.0), MongoDB 8.0+ ([#5](https://github.com/AxialDB/ce-stream/issues/5), v0.4.0), and PostgreSQL 17+ ([#19](https://github.com/AxialDB/ce-stream/issues/19), v0.6.0). SQL Server has a design ([`mssql-design.md`](mssql-design.md)) and no crate. Other engines are deferred (not scheduled).

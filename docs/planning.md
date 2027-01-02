@@ -136,8 +136,8 @@ Same `ChangeSource` / CloudEvent envelope:
 |---------|-----------|--------|
 | `ce-stream-mongo` | Change streams, MongoDB 8.0+ replica set | **Shipped** in v0.4.0 ([#5](https://github.com/AxialDB/ce-stream/issues/5), [`issues/5.md`](issues/5.md)) |
 | `ce-stream-postgres` | Logical replication (`pgoutput`), PostgreSQL 17+ | **Shipped** in v0.6.0 ([#19](https://github.com/AxialDB/ce-stream/issues/19), [`issues/19.md`](issues/19.md)) |
-| `ce-stream-sqlite` | update hooks / session (different shape, sketch) | Deferred |
-| MSSQL | Prefer consuming **CES** if available; not a binlog clone (sketch) | Deferred |
+| `ce-stream-sqlite` | In-process preupdate hook ([`sqlite-design.md`](sqlite-design.md)) | First design written, not refreshed since v0.4.1; deferred |
+| MSSQL | Preferred: the transaction log, read directly; log backups as an optional second mode; CDC not used ([`mssql-design.md`](mssql-design.md)) | Tested on 2022 and 2025; design not closed; no crate |
 
 **Exit (MongoDB):** `ce-stream-mongo` behind the same CLI `source.adapter = "mongo"`, released as v0.4.0. MySQL output unchanged.
 
@@ -145,9 +145,23 @@ Same `ChangeSource` / CloudEvent envelope:
 
 **Decision (2026-10-01):** Pull MongoDB back from Phase 6 ([#5](https://github.com/AxialDB/ce-stream/issues/5)). AxialDB needs MongoDB CDC without Kafka or Debezium, and change streams fit the existing `ChangeSource` and commit-boundary model. Scope: MongoDB 8.0+ replica sets, no sharded clusters. Postgres, SQLite, and MSSQL stay deferred.
 
+**Decision (2026-10-07), from the design branch:** Capture designs for the three deferred engines, no crates. PostgreSQL reads `pgoutput` (shipped since; first design: [`postgres-design.md`](postgres-design.md)). SQLite is an in-process preupdate hook, not a file tail ([`sqlite-design.md`](sqlite-design.md)). SQL Server tails the transaction log in the ce-stream process, preferably an availability-group secondary's, the same rule as the MySQL replica. Change data capture is not used, also not as a logging switch. Express is not excluded. Change Event Streaming and Fivetran's CLR log reader stay out.
+
 **Decision (2026-10-30):** Pull PostgreSQL back from Phase 6 and give every source one contract in `ce-stream-core` ([#19](https://github.com/AxialDB/ce-stream/issues/19), [`issues/19.md`](issues/19.md)). Its first consumer, AxialDB, was carrying a per-host module for each difference, and PostgreSQL would have added a third. There is no external consumer yet, so the old shapes go in one step. Nothing is released until AxialDB has built its hosts on it. SQLite and MSSQL stay deferred.
 
 **Decision (2026-12-25):** Support MySQL 8.4 LTS beside 9.x ([#22](https://github.com/AxialDB/ce-stream/issues/22), [`issues/22.md`](issues/22.md)). It is the LTS line before 9.7, and most managed MySQL services offer it for production. The source needed no code change. MySQL 8.0 stays out: it reached its end of life in April 2026.
+
+**Decision (2026-12-25):** Refresh the SQL Server design against the v0.6.0 contract ([`mssql-design.md`](mssql-design.md)). Capture stays a transaction-log reader. CDC, CLR, and Change Event Streaming stay out. The first consumer is AxialDB. Open points in that design stay open until the next spike. SQLite stays deferred.
+
+**Decision (2026-12-25):** The ce-stream OS user must be able to read the SQL Server log files. On Windows that is an operator grant; the default data-directory ACL is not enough. A failed open still stops the source. It does not fall back to CDC or CLR.
+
+**Decision (2026-12-25):** Windows live-log access follows Fivetran HVR Direct for now. The reader runs as the SQL Server service account, or as another account with `SeDebugPrivilege`, and reads through the engine's file handle. A second `CreateFile` of the live `.ldf` is not the path. CLR stays out.
+
+**Finding (2026-12-25):** On SQL Server 2022 `16.0.4335.5` and 2025 `17.0.5075.4`, `sys.dm_db_log_stats.log_end_lsn` was often not the last log record. In the same hunt it was still at or past every commit that had already finished. `mark()` is not locked. A later CU pass ran seed wait, `covers`, and update images on the same builds. Those rules stay open. Notes: [`spike-mssql-log.md`](spike-mssql-log.md).
+
+**Decision (2026-12-25):** No SQL Server option is chosen yet. Evidence is gathered first, then all the options are discussed together, then the design is closed, and only then does crate work start. This reopens the earlier decisions of the same day on how the log is read on Windows. CDC stays ruled out. If the log is read, a secondary is the recommended place to read it, and the cost and the rights it needs are acceptable to the owner. Options and evidence: [`mssql-design.md`](mssql-design.md#options).
+
+**Direction (2026-12-25), not a closed decision:** The owner leans to reading the SQL Server log directly, on Windows through the engine's own file handle opened for each poll, and not from the disk volume, since we cannot predict a user's storage. Log backups (`.trn`) are an optional second mode for customers who accept the delay and do not want to give strong permissions. Before the design closes: the service account, a Windows secondary, and a batch rule for log backups. [`mssql-design.md`](mssql-design.md#direct-reading-the-main-mode).
 
 ---
 
@@ -175,4 +189,4 @@ Phase 0 → 1 (spike) → 2 (MVP) → 3 (HTTP E2E) → 4 (harden)
   → MySQL 8.4 LTS (#22), `tls_ca` (#24), the seed mark on Atlas (#25), unsigned numbers (#26): v0.7.0
 ```
 
-**Now:** v0.7.0 is released (MySQL 8.4 LTS [#22](https://github.com/AxialDB/ce-stream/issues/22), `tls_ca` [#24](https://github.com/AxialDB/ce-stream/issues/24), the seed mark on Atlas [#25](https://github.com/AxialDB/ce-stream/issues/25), unsigned numbers [#26](https://github.com/AxialDB/ce-stream/issues/26)), after AxialDB ran its release tests on it. [#19](https://github.com/AxialDB/ce-stream/issues/19) shipped in v0.6.0. SQLite and MSSQL stay deferred.
+**Now:** v0.7.0 is released (MySQL 8.4 LTS [#22](https://github.com/AxialDB/ce-stream/issues/22), `tls_ca` [#24](https://github.com/AxialDB/ce-stream/issues/24), the seed mark on Atlas [#25](https://github.com/AxialDB/ce-stream/issues/25), unsigned numbers [#26](https://github.com/AxialDB/ce-stream/issues/26)), after AxialDB ran its release tests on it. [#19](https://github.com/AxialDB/ce-stream/issues/19) shipped in v0.6.0. The SQL Server source is in design on branch `mssql` ([`mssql-design.md`](mssql-design.md)), with no crate yet. SQLite stays deferred.

@@ -9,6 +9,9 @@ ce-stream-crash-test.toml
 scripts/perf/out/
 scripts/crash-harness/mysql/out/
 scripts/crash-harness/postgres/out/
+scripts/spike-mssql/out/
+scripts/spike-mssql/local/
+__pycache__/
 releases/staging/
 releases/staging/
 releases/dist/
